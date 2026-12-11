@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-harness/
+*.vsix
+.DS_Store
+.tools/
+analysis/raw/

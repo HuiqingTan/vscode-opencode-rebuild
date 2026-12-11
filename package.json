@@ -1,0 +1,622 @@
+{
+  "name": "vscode-opencode",
+  "displayName": "VSCode Opencode (rebuild)",
+  "description": "Unofficial study rebuild of vyomeshupadhyay.vscode-opencode: OpenCode v2 AI coding agent for VS Code with chat, sessions, diffs, permissions, MCP and terminals. For learning only; report issues to the original author.",
+  "version": "1.4.3",
+  "publisher": "HuiqingTan",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Other"
+  ],
+  "keywords": [
+    "opencode",
+    "ai",
+    "agent",
+    "llm",
+    "coding assistant"
+  ],
+  "icon": "media/icon.png",
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onWebviewPanel:opencode.panel"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "opencode",
+          "title": "OpenCode",
+          "icon": "media/opencode.svg"
+        }
+      ]
+    },
+    "views": {
+      "opencode": [
+        {
+          "type": "webview",
+          "id": "opencode.chat",
+          "name": "OpenCode",
+          "icon": "media/opencode.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "opencode.focus",
+        "title": "Focus Chat",
+        "category": "OpenCode",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "opencode.newSession",
+        "title": "New Session",
+        "category": "OpenCode",
+        "icon": "$(add)"
+      },
+      {
+        "command": "opencode.openInTab",
+        "title": "Open Chat in New Tab",
+        "category": "OpenCode",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "opencode.openSession",
+        "title": "Open Session",
+        "category": "OpenCode"
+      },
+      {
+        "command": "opencode.openSessionInTab",
+        "title": "Open Session in Tab",
+        "category": "OpenCode",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "opencode.moveToSidebar",
+        "title": "Move Session to Side Panel",
+        "category": "OpenCode",
+        "icon": "$(layout-sidebar-left)"
+      },
+      {
+        "command": "opencode.pickSession",
+        "title": "Switch Session...",
+        "category": "OpenCode",
+        "icon": "$(history)"
+      },
+      {
+        "command": "opencode.renameSession",
+        "title": "Rename Session",
+        "category": "OpenCode",
+        "icon": "$(edit)",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.deleteSession",
+        "title": "Delete Session",
+        "category": "OpenCode",
+        "icon": "$(trash)",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.archiveSession",
+        "title": "Archive Session",
+        "category": "OpenCode",
+        "icon": "$(archive)",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.unarchiveSession",
+        "title": "Unarchive Session",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.sessions",
+        "title": "Sessions",
+        "category": "OpenCode",
+        "icon": "$(history)"
+      },
+      {
+        "command": "opencode.forkSession",
+        "title": "Fork Session",
+        "category": "OpenCode",
+        "icon": "$(repo-forked)",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.exportSession",
+        "title": "Export Session to JSON",
+        "category": "OpenCode",
+        "icon": "$(export)",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.importSession",
+        "title": "Import Session from JSON",
+        "category": "OpenCode",
+        "icon": "$(cloud-download)",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.addSelection",
+        "title": "Add Selection to Chat",
+        "category": "OpenCode"
+      },
+      {
+        "command": "opencode.addFile",
+        "title": "Add File to Chat",
+        "category": "OpenCode"
+      },
+      {
+        "command": "opencode.explainSelection",
+        "title": "Explain Selection",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.fixDiagnostics",
+        "title": "Fix Problems in File",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.interrupt",
+        "title": "Stop Current Response",
+        "category": "OpenCode",
+        "icon": "$(debug-stop)",
+        "enablement": "opencode.busy"
+      },
+      {
+        "command": "opencode.compact",
+        "title": "Compact Session",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.switchModel",
+        "title": "Switch Model...",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.switchAgent",
+        "title": "Switch Agent...",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.cycleAgent",
+        "title": "Cycle Primary Agent",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.cycleSession",
+        "title": "Next Session",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.cycleSessionBack",
+        "title": "Previous Session",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.runCommand",
+        "title": "Run Slash Command...",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.showSessionDiff",
+        "title": "Show Session Changes",
+        "category": "OpenCode",
+        "icon": "$(diff)",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.showVcsDiff",
+        "title": "Show Working Tree Changes",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.openTui",
+        "title": "Open TUI in Terminal",
+        "category": "OpenCode",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "opencode.newPty",
+        "title": "New Server Terminal",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.attachPty",
+        "title": "Attach to Server Terminal...",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.openWebUi",
+        "title": "Open Web UI in Browser",
+        "category": "OpenCode",
+        "icon": "$(globe)",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.reconnect",
+        "title": "Reconnect to Server",
+        "category": "OpenCode"
+      },
+      {
+        "command": "opencode.restartServer",
+        "title": "Restart Server",
+        "category": "OpenCode"
+      },
+      {
+        "command": "opencode.reloadConfig",
+        "title": "Reload Configuration",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.showLogs",
+        "title": "Show Logs",
+        "category": "OpenCode"
+      },
+      {
+        "command": "opencode.diagnostics",
+        "title": "Show Diagnostics",
+        "category": "OpenCode",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "opencode.openSettings",
+        "title": "Open Settings Panel",
+        "category": "OpenCode",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "opencode.connectProvider",
+        "title": "Connect Provider / Integration...",
+        "category": "OpenCode",
+        "enablement": "!opencode.started || opencode.connected"
+      },
+      {
+        "command": "opencode.revertToMessage",
+        "title": "Revert Session to Message",
+        "category": "OpenCode"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "opencode.focus",
+        "key": "ctrl+alt+o",
+        "mac": "cmd+escape"
+      },
+      {
+        "command": "opencode.openInTab",
+        "key": "ctrl+alt+shift+o",
+        "mac": "cmd+shift+escape"
+      },
+      {
+        "command": "opencode.addSelection",
+        "key": "alt+ctrl+k",
+        "mac": "alt+cmd+k",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "opencode.newSession",
+        "key": "ctrl+alt+n",
+        "mac": "cmd+alt+n",
+        "when": "focusedView == opencode.chat || activeWebviewPanelId == opencode.panel"
+      },
+      {
+        "command": "opencode.interrupt",
+        "key": "ctrl+alt+backspace",
+        "mac": "cmd+alt+backspace",
+        "when": "opencode.busy"
+      },
+      {
+        "command": "opencode.cycleSession",
+        "key": "alt+down",
+        "mac": "alt+cmd+down",
+        "when": "focusedView == opencode.chat || activeWebviewPanelId == opencode.panel"
+      },
+      {
+        "command": "opencode.cycleSessionBack",
+        "key": "alt+up",
+        "mac": "alt+cmd+up",
+        "when": "focusedView == opencode.chat || activeWebviewPanelId == opencode.panel"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "opencode.openInTab",
+          "when": "view == opencode.chat",
+          "group": "navigation@1"
+        },
+        {
+          "command": "opencode.openSettings",
+          "when": "view == opencode.chat",
+          "group": "navigation@2"
+        },
+        {
+          "command": "opencode.openTui",
+          "when": "view == opencode.chat",
+          "group": "overflow@1"
+        },
+        {
+          "command": "opencode.openWebUi",
+          "when": "view == opencode.chat",
+          "group": "overflow@2"
+        },
+        {
+          "command": "opencode.diagnostics",
+          "when": "view == opencode.chat",
+          "group": "overflow@3"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "opencode.editorMenu",
+          "group": "opencode@1"
+        }
+      ],
+      "opencode.editorMenu": [
+        {
+          "command": "opencode.addSelection",
+          "when": "editorHasSelection",
+          "group": "1@1"
+        },
+        {
+          "command": "opencode.addFile",
+          "group": "1@2"
+        },
+        {
+          "command": "opencode.explainSelection",
+          "when": "editorHasSelection",
+          "group": "2@1"
+        },
+        {
+          "command": "opencode.fixDiagnostics",
+          "group": "2@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "opencode.addFile",
+          "group": "opencode@1"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "opencode.openInTab",
+          "group": "navigation@100",
+          "when": "config.opencode.showEditorTitleButton"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "opencode.openSession",
+          "when": "false"
+        },
+        {
+          "command": "opencode.openSessionInTab",
+          "when": "false"
+        },
+        {
+          "command": "opencode.moveToSidebar",
+          "when": "false"
+        },
+        {
+          "command": "opencode.revertToMessage",
+          "when": "false"
+        }
+      ]
+    },
+    "submenus": [
+      {
+        "id": "opencode.editorMenu",
+        "label": "OpenCode"
+      }
+    ],
+    "configuration": {
+      "title": "OpenCode",
+      "properties": {
+        "opencode.server.mode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "service",
+            "standalone",
+            "url"
+          ],
+          "enumDescriptions": [
+            "Use the running background service if there is one; otherwise start it, or spawn a private server when the service is disabled (`opencode service get disabled`).",
+            "Always use the shared OpenCode background service (same sessions as the TUI and desktop app), starting it when needed.",
+            "Spawn a private `opencode serve` process owned by this VS Code window.",
+            "Connect to an existing server at `#opencode.server.url#`."
+          ],
+          "default": "auto",
+          "markdownDescription": "How the extension connects to OpenCode. With `url`, see `#opencode.server.url#` and `#opencode.server.username#` (the password is entered when connecting).",
+          "order": 0,
+          "scope": "machine"
+        },
+        "opencode.server.url": {
+          "type": "string",
+          "default": "",
+          "format": "uri",
+          "markdownDescription": "Server URL used when `#opencode.server.mode#` is `url`, e.g. `http://127.0.0.1:4096`.",
+          "order": 1,
+          "scope": "machine"
+        },
+        "opencode.server.username": {
+          "type": "string",
+          "default": "opencode",
+          "markdownDescription": "Basic auth username used when `#opencode.server.mode#` is `url`. The password is stored in VS Code secret storage (run 'OpenCode: Reconnect to Server' to be prompted).",
+          "order": 2,
+          "scope": "machine"
+        },
+        "opencode.binaryPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to the `opencode` executable. Leave empty to resolve from PATH.",
+          "order": 3,
+          "scope": "machine"
+        },
+        "opencode.autoApprove": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Automatically approve permission requests that are not explicitly denied (same as `opencode --auto`). Use with care.",
+          "order": 4,
+          "scope": "machine"
+        },
+        "opencode.ide.enableMcpBridge": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Expose VS Code IDE tools (diagnostics, open editors, selection, open file, workspace symbols) to the agent through a client MCP server.",
+          "order": 5
+        },
+        "opencode.ide.mcpName": {
+          "type": "string",
+          "default": "vscode",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "patternErrorMessage": "The MCP server name may only contain letters, digits, dashes and underscores.",
+          "markdownDescription": "Name of the IDE MCP server. Tools appear to the model as `<name>_<tool>`.",
+          "order": 6
+        },
+        "opencode.chat.defaultDelivery": {
+          "type": "string",
+          "enum": [
+            "steer",
+            "queue"
+          ],
+          "enumDescriptions": [
+            "Inject the message into the running turn.",
+            "Wait for the current turn to finish before sending."
+          ],
+          "default": "steer",
+          "markdownDescription": "When sending while the agent is busy: `steer` injects the message into the running turn, `queue` waits for the current turn to finish.",
+          "order": 7,
+          "scope": "application"
+        },
+        "opencode.chat.showReasoning": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show model reasoning (thinking) blocks.",
+          "order": 8,
+          "scope": "application"
+        },
+        "opencode.chat.expandToolOutput": {
+          "type": "boolean",
+          "default": false,
+          "description": "Expand tool call cards by default.",
+          "order": 9,
+          "scope": "application"
+        },
+        "opencode.chat.includeActiveEditorContext": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the active editor / selection as a one-click attachment chip in the composer.",
+          "order": 10,
+          "scope": "application"
+        },
+        "opencode.chat.enterToSend": {
+          "type": "boolean",
+          "default": true,
+          "description": "Send on Enter (Shift+Enter for newline). When disabled, Ctrl/Cmd+Enter sends.",
+          "order": 11,
+          "scope": "application"
+        },
+        "opencode.chat.fontSize": {
+          "type": "number",
+          "default": 13,
+          "minimum": 10,
+          "maximum": 24,
+          "description": "Base font size (px) of the chat UI. Also settable from the in-chat Settings menu (General → Appearance).",
+          "order": 12,
+          "scope": "application"
+        },
+        "opencode.diff.autoOpen": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically open a diff editor whenever the agent edits a file.",
+          "order": 13
+        },
+        "opencode.notifications.onComplete": {
+          "type": "string",
+          "enum": [
+            "never",
+            "whenHidden",
+            "always"
+          ],
+          "enumDescriptions": [
+            "Never notify.",
+            "Notify only when the chat is not visible.",
+            "Always notify."
+          ],
+          "default": "whenHidden",
+          "description": "Show a notification when the agent finishes a turn.",
+          "order": 14
+        },
+        "opencode.showEditorTitleButton": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the OpenCode button in the editor title bar.",
+          "order": 15
+        },
+        "opencode.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the OpenCode status bar item.",
+          "order": 16
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p . --noEmit && tsc -p webview --noEmit",
+    "package": "node esbuild.mjs --production && vsce package --no-dependencies --allow-missing-repository",
+    "vscode:prepublish": "node esbuild.mjs --production"
+  },
+  "dependencies": {
+    "@opencode/client": "2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@types/vscode": "^1.95.0",
+    "@vscode/codicons": "^0.0.45",
+    "@vscode/vsce": "^3.2.1",
+    "dompurify": "^3.2.3",
+    "esbuild": "^0.24.2",
+    "highlight.js": "^11.11.1",
+    "marked": "^15.0.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.2"
+  },
+  "capabilities": {
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "OpenCode runs a local server process and needs the workspace on disk."
+    },
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "OpenCode runs an AI agent that executes tools and loads project configuration (opencode.json, plugins, MCP servers) from the workspace. Trust the workspace to use it."
+    }
+  }
+}

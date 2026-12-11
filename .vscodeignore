@@ -1,0 +1,16 @@
+# 打包时排除开发期文件：源码、分析产物、工具、sourcemap 都不进 vsix
+.vscode/**
+.tools/**
+analysis/**
+src/**
+webview/**
+docs/**
+FEATURE-GAP.md
+node_modules/**
+**/*.map
+tsconfig.json
+webview/tsconfig.json
+esbuild.mjs
+.gitignore
+.vscodeignore
+*.vsix
